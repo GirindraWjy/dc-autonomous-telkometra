@@ -48,10 +48,11 @@ def load_modules():
     return modules
 
 
-def get_next_run():
-    now = now_wib()
+def get_next_run(now=None):
+    if now is None:
+        now = now_wib()
 
-    next_run = now.replace(hour=1, minute=10, second=0, microsecond=0)
+    next_run = now.replace(hour=1, minute=0, second=0, microsecond=0)
 
     while next_run <= now:
         next_run += timedelta(hours=2)
@@ -121,7 +122,7 @@ def main():
         print("Tidak ada module dengan fungsi run().")
         return
 
-    print("Schedule: 01:10, 03:10, ..., 23:10 WIB")
+    print("Schedule: 01:00, 03:00, ..., 23:00 WIB")
     print("Retry interval: setiap 10 menit jika gagal")
 
     pending_retries = []
@@ -168,11 +169,6 @@ def main():
         if now >= next_run:
             scheduled_time = next_run
 
-            next_run += timedelta(hours=2)
-
-            while next_run <= now:
-                next_run += timedelta(hours=2)
-
             failed_pages = run_pages(pages, scheduled_time)
 
             if failed_pages:
@@ -183,6 +179,8 @@ def main():
                         "retry_at": now_wib() + RETRY_INTERVAL,
                     }
                 )
+
+            next_run = get_next_run()
 
         now = now_wib()
 
